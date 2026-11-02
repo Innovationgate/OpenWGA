@@ -8,6 +8,11 @@
 				default="{label('form.settings.submit-button-text.default')}"
 			/>
 		</div>
+
+		<label>Validierung:</label>
+		<div style="margin:10px">
+			<tml:input name="{scoped:validation-popup}" type="boolean" labeled="true" options="Validierungsfehler als Popup anzeigen"/>
+		</div>
 		
 		<label><tml:label key="form.settings.after-submit"/>:</label>
 		<div style="margin:10px">
