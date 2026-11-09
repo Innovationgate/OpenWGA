@@ -109,7 +109,7 @@ if (manager.isDisplayDefaultErrorPage()) {
 			}
 		} %>
 
-		<p><%=new java.util.Date()%></p>
+		<p><%=wga.Date().format("mediumDateTime")%></p>
 		<p>			
 			<strong><%= interpreter.getSubMessage() %></strong>
 		</p>
