@@ -729,12 +729,15 @@ public class FileDerivateManager {
                     try {
                         TemporaryFile  tempFile = new TemporaryFile("derivate.bin", null, WGFactory.getTempDir());
                         try {
-                            OutputStream out = new BufferedOutputStream(new FileOutputStream(tempFile.getFile()));
-                            LOG.debug(creator.getClass().getName() + ": creating " + derivateInfo.getUsage() + "/" + derivateInfo.getName() + " for " + md.getName() + " in " + md.getContext().getFileParent().getDocumentKey());
-                            creator.createDerivate(_wga, content, md, derivateInfo, out);
-                            out.flush();
-                            out.close();
-                            
+                        	
+                        	try (OutputStream out = new BufferedOutputStream(new FileOutputStream(tempFile.getFile()))) {
+                                LOG.debug(creator.getClass().getName() + ": creating " + derivateInfo.getUsage() + "/" + derivateInfo.getName() + " for " + md.getName() + " in " + md.getContext().getFileParent().getDocumentKey());
+                                creator.createDerivate(_wga, content, md, derivateInfo, out);
+                                out.flush();
+                        	} catch (IOException e) {
+                        	    e.printStackTrace();
+                        	}                        	
+                        	
                             List<WGFileAnnotator> annotators = new ArrayList<WGFileAnnotator>();
                             annotators.add(currentRun);
                             annotators.add(new WGFileAnnotator() {

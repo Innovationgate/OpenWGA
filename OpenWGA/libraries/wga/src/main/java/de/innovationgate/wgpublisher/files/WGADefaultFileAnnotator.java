@@ -106,6 +106,15 @@ public class WGADefaultFileAnnotator implements WGFileAnnotator {
 			} catch (Exception e) {
 				// Fail silently
 			}
+            finally {
+                if (in != null) {
+                    try {
+                        in.close();
+                    }
+                    catch (Throwable e) {}
+                }
+            }
+        	
         }
         
         // Image data: Second try with ImageIO
