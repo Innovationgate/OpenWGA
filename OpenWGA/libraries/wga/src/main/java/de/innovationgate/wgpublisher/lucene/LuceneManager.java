@@ -1205,7 +1205,8 @@ public class LuceneManager implements WGContentEventListener, WGDatabaseConnectL
                                 // db session is open - ensure not more than <MaxDocsPerDBSession> docs are indexed within this session to ensure gc of hibernate-entities
                                 // @see Bugfix: B000037EA
                                 if (docsWithinThisSession >= getMaxDocsPerDBSession()) {
-                                    db.getSessionContext().clearCache();                                
+                                    db.getSessionContext().clearCache();    
+                                    db.reopenSession();                                    
                                     if (!db.isSessionOpen() && db.openSession() == WGDatabase.ACCESSLEVEL_NOTLOGGEDIN) {
                                         LOG.info(
                                                 "Indexer cannot access database '" + request.getDbkey() + "'. Indexing requests for content " + request.getDocumentKey()
