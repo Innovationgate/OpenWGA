@@ -98,7 +98,7 @@ define(["jquery-tree", "sitepanel", "cm"], function(Tree, Sitepanel, CM){
 		
 	}
 	
-	function getAllowedModules(parent){
+	function getAllowedModules(parent, ignoresinletons){
 		var mods=null;
 		var module_id = parent.context;
 		var parent_module = modules[module_id];
@@ -133,7 +133,7 @@ define(["jquery-tree", "sitepanel", "cm"], function(Tree, Sitepanel, CM){
 				continue;
 			}
 			
-			if(module.singleton){
+			if(module.singleton && !ignoresinletons){
 				var els = $("#module-tree").find("[data-context='" + module.id + "']")
 				if(els.length){
 					continue;
@@ -267,7 +267,7 @@ define(["jquery-tree", "sitepanel", "cm"], function(Tree, Sitepanel, CM){
 		return true;*/
 		if(!destnode)
 			return false;	// drop to tree root not allowed.
-		var modules = getAllowedModules(destnode);
+		var modules = getAllowedModules(destnode, true);
 		//console.log(sourcenode, destnode, modules)
 		for(var c in modules){
 			if(modules[c].length){
