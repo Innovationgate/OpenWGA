@@ -26,11 +26,14 @@
 package de.innovationgate.wga.server.api;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.StringReader;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.GZIPInputStream;
 
+import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.methods.GetMethod;
@@ -245,15 +248,21 @@ public class Xml {
         }
         
         GetMethod homePageMethod = new GetMethod(url);
-        int status = client.executeMethod(homePageMethod);
+        client.executeMethod(homePageMethod);
         
         if (homePageMethod.getStatusCode() != 200) {
             throw new HttpException("HTTP Status Code is " + homePageMethod.getStatusCode());
         }
         
         SAXReader reader = new SAXReader();
-        return reader.read(homePageMethod.getResponseBodyAsStream(), url);
         
+        InputStream stream;
+        Header encoding = homePageMethod.getResponseHeader("content-encoding");
+        if(encoding != null && encoding.getValue().equals("gzip"))
+        	stream = new GZIPInputStream(homePageMethod.getResponseBodyAsStream());
+        else stream = homePageMethod.getResponseBodyAsStream();        	
+        
+        return reader.read(stream, url);
         
     }
 
