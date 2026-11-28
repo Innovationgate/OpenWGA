@@ -85,8 +85,8 @@
 	_signature = core.getBuildSignature();
 	//_sid = 		core.getSID();
 	_server = request.getSession().getServletContext().getServerInfo()
-	_instanceActive = format(core.getInstanceActiveSince(),'fullDateTime');
-	_timeNow = format(createDate(),'fullDateTime');
+	_instanceActive = format(core.getInstanceActiveSince(), "EEE, MMM dd yyyy, HH:mm:ss");
+	_timeNow = format(createDate(), "EEE, MMM dd yyyy, HH:mm:ss");
 	_os = system.getProperty("os.name")+" Version "+system.getProperty("os.version")+ " (" + system.getProperty("os.arch") + ")";
 	_osUser = system.getProperty("user.name");
 	_locale = java.util.Locale.getDefault().toString();
