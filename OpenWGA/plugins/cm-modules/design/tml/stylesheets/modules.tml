@@ -25,7 +25,11 @@
 
 <tml:script>
 	WGA.accessLogging().setLoggingEnabled(false);
-	_context = context("db:" + request.dbkey + "/docid:" + request.contentkey, false) || context("db:"+request.dbkey, false)
+	/*
+		if _context is transfered via vars-attribute (u__context), take this.
+		Otherweise read url params and build the _context from this.
+	*/
+	_context = _context || context("db:" + request.dbkey + "/docid:" + request.contentkey, false) || context("db:"+request.dbkey, false)
 	setOption("section-margin", request.section_margin||10);
 </tml:script>
 
