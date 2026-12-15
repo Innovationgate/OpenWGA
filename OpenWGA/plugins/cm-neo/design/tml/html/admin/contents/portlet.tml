@@ -34,7 +34,7 @@
 					</tml:foreach>
 	
 					<select name="module">
-						<tml:foreach item="$pc.rootModules" a-modules="_mods" currentvalue="_mod" sortexpression="_mod.title" sortorder="ascending">
+						<tml:foreach item="$pc.rootModules" a-modules="_mods" currentvalue="_mod">
 							<option title="<tml:item name="_mod.value"/>" value="<tml:item name="_mod.value"/>" <tml:case condition="portlet.module==_mod.value">selected</tml:case>>
 								<tml:item name="_mod.title"/>
 							</option>
@@ -160,7 +160,7 @@
 					WGA.ajax.callAction("<tml:action ref="$refresh"/>");
 				}
 			})
-
+			
 		})
 	</script>
 	

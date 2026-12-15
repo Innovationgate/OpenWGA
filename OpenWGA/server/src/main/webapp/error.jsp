@@ -39,7 +39,7 @@ if (manager.isDisplayDefaultErrorPage()) {
 <html>
 	<head>
 		<META name="robots" content="noindex, nofollow">
-		<TITLE><%= wga.encode("html", WGABrand.getName()) %> Error</TITLE>
+		<TITLE><%= interpreter.getErrorCode() %></TITLE>
 		<%= jspHelper.getContentInfoScript() %>
 		<style>
 			body {
@@ -64,10 +64,6 @@ if (manager.isDisplayDefaultErrorPage()) {
 		</style>
 	</head>
 	<body>
-		<div style="text-align:right">
-			<img src="<%= request.getContextPath() %>/static/images/brand/logo_200.png" style="width:100px">
-		</div>
-
 		<div style="font-size:125px;text-shadow:1px 1px 5px gray;color:#ffc800">
 			<%= interpreter.getErrorCode() %>
 		</div>		
@@ -112,14 +108,12 @@ if (manager.isDisplayDefaultErrorPage()) {
 				 }
 			}
 		} %>
+
+		<p><%=wga.Date().format("mediumDateTime")%></p>
+		<p>			
+			<strong><%= interpreter.getSubMessage() %></strong>
+		</p>
 		
-		<a href="#" onclick="document.getElementById('stackTrace').style.display='block';this.style.display='none';return false">Show details</a>
-		<div id="stackTrace" style="display:none">
-			<p style="">
-				<strong><%= interpreter.getSubMessage() %></strong>
-			</p>
-			<%= interpreter.getTechnicalInformation() %> 
-		</div>
 	</body>
 </html>
 <% } %>

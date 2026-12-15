@@ -192,6 +192,12 @@
 			</div>		
 			<div class="clear"></div>		
 			
+			<label>Created:</label>		
+			<div class="data">
+				@{=_Struct.WGObject.getCreated()}
+			</div>
+			<div class="clear"></div>
+			
 			<label>Child Pages:</label>		
 			<div class="data"><tml:script expression="_Struct.WGObject.getChildEntries().size()"/></div>		
 			<div class="clear"></div>		

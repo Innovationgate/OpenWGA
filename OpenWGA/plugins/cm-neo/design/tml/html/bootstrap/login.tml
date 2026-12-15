@@ -5,32 +5,38 @@
 		return tmlform.addmessage(label("login.database-not-found", createlist([encode("html", dbkey)])));
 	var domain = WGA.database(database).domain().name
 	
-	if(login(tmlform.username, tmlform.password, domain)){
-		log.info(WGA.Brand.name + " Contentmanager: user '" + tmlform.username + "' logged in to database '" + dbkey + "' in domain '" + domain + "' from IP " + request.getRemoteAddr());
-
-		try{
-			var wgdb = db(dbkey);	// opens a db session
-			if(!wgdb.isSessionOpen()){
-				tmlform.addMessage(label("login.user-no-access", WGA.createList([tmlform.username, dbkey])));
-				tmlform.addMessage(label("login.please-login-as-author"));
-				return;
+	try{
+		if(login(tmlform.username, tmlform.password, domain)){
+			log.info(WGA.Brand.name + " Contentmanager: user '" + tmlform.username + "' logged in to database '" + dbkey + "' in domain '" + domain + "' from IP " + request.getRemoteAddr());
+	
+			try{
+				var wgdb = db(dbkey);	// opens a db session
+				if(!wgdb.isSessionOpen()){
+					tmlform.addMessage(label("login.user-no-access", WGA.createList([tmlform.username, dbkey])));
+					tmlform.addMessage(label("login.please-login-as-author"));
+					return;
+				}
+				log.info("user '" + tmlform.username + "' is logged in as " + AFW.database(database).getAccessLevelText())
+				if(!WGA.app(database).isAuthor())
+					tmlform.addmessage("Der User <b>" + tmlform.username + "</b> ist kein Autor dieser Website.")
 			}
-			log.info("user '" + tmlform.username + "' is logged in as " + AFW.database(database).getAccessLevelText())
-			if(!WGA.app(database).isAuthor())
-				tmlform.addmessage("Der User <b>" + tmlform.username + "</b> ist kein Autor dieser Website.")
+			catch(e){
+				tmlform.addmessage(e.message)
+			}
 		}
-		catch(e){
-			tmlform.addmessage(e.message)
+		else {
+			// is logon blocked?
+			var inf = WGACore.getBruteForceLoginBlocker().getLoginAttemptInformation(domain, tmlform.username);
+			if(inf.isBlocked()){
+				var minutes = inf.BLOCKED_MINUTES - (now() - inf.getBlockedDate().getTime())/(1000*60);
+				tmlform.addmessage(label("login.login-blocked", [tmlform.username, WGA.format(minutes, "0")]))
+			}
+			else tmlform.addmessage(label("login.login-error"))
 		}
 	}
-	else {
-		// is logon blocked?
-		var inf = WGACore.getBruteForceLoginBlocker().getLoginAttemptInformation(domain, tmlform.username);
-		if(inf.isBlocked()){
-			var minutes = inf.BLOCKED_MINUTES - (now() - inf.getBlockedDate().getTime())/(1000*60);
-			tmlform.addmessage(label("login.login-blocked", [tmlform.username, WGA.format(minutes, "0")]))
-		}
-		else tmlform.addmessage(label("login.login-error"))
+	catch(e){
+		logException(e);
+		tmlform.addmessage("Ein technisches Problem ist aufgetreten. Mehr Informationen im Application LOG. Wenden Sie sich an Ihren Administrator.");
 	}
 </tml:action>
 

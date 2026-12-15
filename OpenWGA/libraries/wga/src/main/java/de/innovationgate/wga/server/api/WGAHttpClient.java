@@ -3,9 +3,11 @@ package de.innovationgate.wga.server.api;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.zip.GZIPInputStream;
 
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClient;
@@ -18,6 +20,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.params.HttpMethodParams;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.httpclient.methods.DeleteMethod;
 import org.apache.commons.httpclient.methods.FileRequestEntity;
 
@@ -26,6 +29,8 @@ import de.innovationgate.webgate.api.WGException;
 import de.innovationgate.webgate.api.WGFactory;
 import de.innovationgate.wga.common.CodeCompletion;
 import de.innovationgate.wga.modules.options.PasswordEncodingException;
+
+
 
 @CodeCompletion(methodMode=CodeCompletion.MODE_EXCLUDE)
 public class WGAHttpClient {
@@ -48,8 +53,22 @@ public class WGAHttpClient {
 		public String getStatusText(){
 			return _method.getStatusText();
 		}
+		public String getCharSet() throws IOException{
+			if(_method instanceof HttpMethodBase) {
+				return ((HttpMethodBase)_method).getResponseCharSet();
+			}			
+			return null;
+		}
 		public String getText() throws IOException{
+			if(_method instanceof HttpMethodBase) {
+				String charSet = getCharSet();
+				if(charSet!=null)
+					return getText(charSet);
+			}			
 			return _method.getResponseBodyAsString();
+		}
+		public String getText(String charSet) throws IOException{
+			return IOUtils.toString(getInputStream(), charSet);
 		}
 		public String getResponseBodyAsString(int limit) throws IOException{
 			if(_method instanceof HttpMethodBase)
@@ -57,6 +76,8 @@ public class WGAHttpClient {
 			else return getText();
 		}
 		public InputStream getInputStream() throws IOException{
+			if(getHeader("content-encoding").equals("gzip"))
+				return new GZIPInputStream(_method.getResponseBodyAsStream());
 			return _method.getResponseBodyAsStream();
 		}
 		public String getHeader(String headerName){

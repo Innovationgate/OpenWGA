@@ -57,10 +57,10 @@
 		
 		$("#module-<tml:option name="ns"/> .voting_bar_vote li").on({
 			"mouseover": function(){
-				$(this).prevAll().andSelf().find("a").addClass("vote_active");
+				$(this).prevAll().addBack().find("a").addClass("vote_active");
 			},
 			mouseout: function(){
-				$(this).prevAll().andSelf().find("a").removeClass("vote_active");
+				$(this).prevAll().addBack().find("a").removeClass("vote_active");
 			}
 		})
 		

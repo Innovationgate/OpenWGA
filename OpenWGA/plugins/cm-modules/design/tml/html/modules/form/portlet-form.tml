@@ -178,11 +178,14 @@
 			
 			<tml:case condition="tmlform.hasmessages()">
 				<div class="form-message"> 
-					<div class="headline"><tml:label key="form.validationmessage.title"/></div>
+					<div class="headline"><tml:label key="form.validationmessage.title"/>.</div>
 					<tml:formmessages scope="global" divider="<br>" wrap="div" wrap_class="global-messages"/>
-					<tml:foreach expression="tmlform.getfieldmessages()" currentvalue="_msg" wrap="ul" wrap_class="field-messages">
-						@{_msg wrap="li"}
-					</tml:foreach>
+					<tml:case condition="tmlform.getfieldmessages().size()">
+						<tml:label key="form.validationmessage.check-fields" wrap="div" wrap_class="sub.headline"/>
+						<tml:foreach expression="tmlform.getfieldmessages()" currentvalue="_msg" wrap="ul" wrap_class="field-messages">
+							@{_msg wrap="li"}
+						</tml:foreach>
+					</tml:case>
 				</div>
 			</tml:case>
 			
@@ -196,6 +199,34 @@
 					<tml:[setting] o_name="submit-button-text"/>
 				</tml:button>
 			</div>
+			
+			<tml:case condition="tmlform.hasmessages() && CMM.setting('validation-popup')">
+				<div id="@{$option_ns}validation" class="modal-popup large validation-popup">
+					<div class="header">
+						<a href="#" data-modal="hide">&times;</a>
+						<tml:label key="form.validationmessage.title"/>
+					</div>
+					<div class="content">
+						<tml:formmessages scope="global" divider="<br>" wrap="div" wrap_class="global-messages"/>
+						<tml:script>
+							_messages = tmlform.getfieldmessages();
+							if(_captcha_error)
+								_messages.add(label("form.validationmessage.captcha-error"))
+						</tml:script>
+						<tml:case condition="_messages.size()">
+							<tml:label key="form.validationmessage.check-fields" wrap="div" wrap_class="sub.headline"/>
+							<tml:foreach expression="_messages" currentvalue="_msg" wrap="ul" wrap_class="field-messages">
+								@{_msg wrap="li"}
+							</tml:foreach>
+						</tml:case>						
+					</div>
+				</div>
+				<script>
+					require(["jquery", "jquery-modal"], function($){
+						$("#@{$option_ns}validation").wga_modal("show");
+					})
+				</script>
+			</tml:case>
 			
 			<tml:[script]>
 				require([

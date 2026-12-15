@@ -49,11 +49,8 @@ Controller.prototype.fileSize = function(AFW, $cx) {
 }
 
 
-Controller.prototype.rootModules = function(modules) {
-	var ret = [{
-		title: "Bitte auswählen",
-		value: ""
-	}]
+Controller.prototype.rootModules = function(modules, $portlet) {
+	var ret = [];
 	for(let [index, mod] in modules){
 		
 		if(mod.category)
@@ -65,6 +62,15 @@ Controller.prototype.rootModules = function(modules) {
 		ret.push({
 			title: mod.title,
 			value: mod.id
+		})
+	}
+	ret.sort(function(a,b){
+		return a.title < b.title ? -1 : a.title==b.title ? 0 : 1;
+	})
+	if(!$portlet.module){
+		ret.unshift({
+			title: "Bitte auswählen",
+			value: ""
 		})
 	}
 	return ret;

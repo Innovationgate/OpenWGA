@@ -67,13 +67,18 @@
 					<tml:input labeled="true" name="recursive" type="boolean" options="[Unterseiten kopieren|true{item('$mc.isDestChildrenOfSource')?'$disabled':''}]"/>
 				</tml:[form-field]>
 			</tml:case>
+
+			<div class="alert alert-info">
+				<h4>Hinweis</h4>
+				Es werden nur veröffentlichte Seiten und Inhalt dupliziert. 
+			</div>
 	
 			<script>
 				require(["jquery", "select2"], function($){
 					$("#form-copy-pages select").select2({width:"100%"})
 				})
 			</script>
-		</tml:case>
+		</tml:case>		
 		
 	</div>
 	

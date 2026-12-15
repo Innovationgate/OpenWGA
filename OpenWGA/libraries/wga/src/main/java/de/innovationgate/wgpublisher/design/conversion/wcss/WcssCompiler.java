@@ -159,6 +159,17 @@ public class WcssCompiler {
 		
 		StreamTokenizer st = new StreamTokenizer(new StringReader(preprosessed));
 
+		initStreamTokenizer(st);
+		
+		CssBlock rootCssBlock = new CssBlock(parent);
+		rootCssBlock.parse(st);
+		
+		_resource.addIntegratedResource();
+		return rootCssBlock;
+
+	}
+	private void initStreamTokenizer(StreamTokenizer st) {
+		
 		st.resetSyntax();
 		
 		st.wordChars(0x20, 0xFF);
@@ -173,16 +184,10 @@ public class WcssCompiler {
 		st.ordinaryChar('{');
 		st.ordinaryChar('}');
 		st.ordinaryChar(';');
-		st.ordinaryChar('/');		// needed for comments
+		st.ordinaryChar('/');				// needed for comments
 		
-		st.quoteChar(QUOTE_CHAR);
-		        
-		CssBlock rootCssBlock = new CssBlock(parent);
-		rootCssBlock.parse(st);
+		st.ordinaryChar(QUOTE_CHAR);		// used for quoted strings
 		
-		_resource.addIntegratedResource();
-		return rootCssBlock;
-
 	}
 		
 	//--------------------
@@ -256,8 +261,17 @@ public class WcssCompiler {
 				
 				if(token==StreamTokenizer.TT_WORD)
 					prop.append(st.sval);
-				else if((char)token == QUOTE_CHAR)		// quoted string
-					prop.append(QUOTE_CHAR + st.sval + QUOTE_CHAR);
+				else if((char)token == QUOTE_CHAR) {		// quoted string
+					prop.append(QUOTE_CHAR);
+					st.resetSyntax();
+	                st.wordChars(0, Character.MAX_VALUE); // JEDES Zeichen ist jetzt ein Wort...
+	                st.ordinaryChar(QUOTE_CHAR);
+	                while (st.nextToken() != QUOTE_CHAR && st.ttype != StreamTokenizer.TT_EOF) {
+	                    prop.append(st.sval);
+	                }
+	                prop.append(QUOTE_CHAR);
+	                initStreamTokenizer(st);  // zurück zum "Normal-Parser"	                
+				}
 				else if((char)token == '/'){
 					prop.append("/");
 				}
